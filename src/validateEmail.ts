@@ -1,5 +1,6 @@
 import type { ValidateFunctions } from "./types";
 import isEmail from "./isEmail";
+import validateErrorMsg from "./utils/validateErrorMsg";
 
 const defaultErrorMsg: string[] = [
   "Email cannot be empty",
@@ -49,7 +50,7 @@ const defaultOptionsParams: OptionsParams = {
  * @example validateEmail('foor@bar.com', { maxLength: 30, errorMsg: ['My own error message'] }); Country is set to null
  * @example validateEmail('joao@myOwnDomain.com', { validDomains: ['@myOwnDomain.com'] });
  * @example validateEmail('joaoaoao@gmail.com.com', { validDomains: true } );
- * @description This function returns six errors in the following order,
+ * @description This function returns five errors in the following order,
  *
  * If you want to use a default parameter, use null.
  *
@@ -62,12 +63,13 @@ const defaultOptionsParams: OptionsParams = {
  *
  * Default:
  * ['@gmail.com', '@outlook.com', '@yahoo.com', '@icloud.com', '@hotmail.com',
-  '@mail.ru', '@yandex.ru', '@gmx.com', '@zoho.com', '@protonmail.com', '@protonmail.ch'];
-
+ *  '@mail.ru', '@yandex.ru', '@gmx.com', '@zoho.com', '@protonmail.com', '@protonmail.ch']
+ *
  * You can also create a custom list, your list will completely replace the default list.
-
-	DOCUMENTATION: https://gabriel-logan.github.io/multiform-validator/srcPage/subPages/functions/validateEmail
-
+ * The whole domain is compared (case-insensitive) and the leading '@' is optional.
+ *
+ * DOCUMENTATION: https://gabriel-logan.github.io/multiform-validator/srcPage/subPages/functions/validateEmail
+ *
  * @returns An object with 'isValid' (boolean) and 'errorMsg' (string) properties.
  */
 function validateEmail(
@@ -158,20 +160,6 @@ function isDomainAllowed(email: string, allowedDomains: string[]): boolean {
     .toLowerCase();
 
   return allowedDomains.includes(emailDomain);
-}
-
-function validateErrorMsg(errorMsg: (string | null)[] | undefined): void {
-  if (errorMsg) {
-    if (!Array.isArray(errorMsg))
-      throw new Error("errorMsg must be an Array or null");
-    for (const element of errorMsg) {
-      if (element != null && typeof element !== "string") {
-        throw new TypeError(
-          "All values within the array must be strings or null/undefined.",
-        );
-      }
-    }
-  }
 }
 
 function validateMaxLength(maxLength: number | undefined): number {

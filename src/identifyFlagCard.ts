@@ -5,8 +5,10 @@
  * @returns return flag name ex. Visa
  */
 function identifyFlagCard(cardNumber: string): string {
-  if (typeof cardNumber !== "string")
+  if (typeof cardNumber !== "string") {
     throw new TypeError("The input should be a string.");
+  }
+
   const bandeiras: {
     name: string;
     interval: RegExp;
@@ -32,5 +34,4 @@ function identifyFlagCard(cardNumber: string): string {
   );
   return bandeiraEncontrada ? bandeiraEncontrada.name : "Unknown";
 }
-// Função para identificar a bandeira do cartão com base nos primeiros dígitos
 export default identifyFlagCard;

@@ -1,4 +1,5 @@
 import type { ValidateFunctions } from "./types";
+import validateErrorMsg from "./utils/validateErrorMsg";
 
 const defaultErrorMsg: string[] = [
   "This password is too long",
@@ -53,20 +54,19 @@ const defaultOptionsParams: OptionsParams = {
  * @default {requireString}: false
  * @example validatePassword('MyP@ssw0rd', { minLength: 8, maxLength: 20, options: { requireUppercase: true, requireSpecialChar: true, requireNumber: true, requireString: true } });
  * @info minLength cannot be greater than maxLength
- * @description This function returns 7 errors in the following order,
+ * @description This function returns 6 errors in the following order,
  *
  * If you want to use a default parameter, use null.
  *
  * Default:
- *   [
-  'This password is too long',// Password must be between ${minLenthPassword} and ${maxLenthPassword} characters
-  'Password too short',// Password must be between ${minLenthPassword} and ${maxLenthPassword} characters
-  'Requires at least one capital letter',
-  'Requires at least one special character',
-  'Requires at least one number',
-  'Requires at least one letter',
-];
-
+ * [
+ *   'This password is too long', // Password must be between ${minLength} and ${maxLength} characters
+ *   'Password too short', // Password must be between ${minLength} and ${maxLength} characters
+ *   'Password requires at least one capital letter',
+ *   'Password requires at least one special character',
+ *   'Password requires at least one number',
+ *   'Password requires at least one letter',
+ * ]
  *
  * Create a list of errors separated by commas in strings
  * @returns An object with 'isValid' (boolean) and 'errorMsg' (string) properties.
@@ -86,15 +86,15 @@ function validatePassword(
 
   validateErrorMsg(errorMsg);
 
-  const minLenthPassword: number = minLength ?? 1;
-  const maxLenthPassword: number = maxLength ?? Infinity;
+  const minLengthPassword: number = minLength ?? 1;
+  const maxLengthPassword: number = maxLength ?? Infinity;
 
-  validateLengthParams(minLenthPassword, maxLenthPassword);
+  validateLengthParams(minLengthPassword, maxLengthPassword);
 
   const errorMessage: string | null = validatePasswordLength(
     password,
-    minLenthPassword,
-    maxLenthPassword,
+    minLengthPassword,
+    maxLengthPassword,
     errorMsg,
   );
   if (errorMessage) {
@@ -122,51 +122,37 @@ function validatePassword(
   };
 }
 
-function validateErrorMsg(errorMsg: (string | null)[] | undefined): void {
-  if (errorMsg) {
-    if (!Array.isArray(errorMsg))
-      throw new Error("errorMsg must be an Array or null");
-    for (const element of errorMsg) {
-      if (element != null && typeof element !== "string") {
-        throw new TypeError(
-          "All values within the array must be strings or null/undefined.",
-        );
-      }
-    }
-  }
-}
-
 function validateLengthParams(
-  minLenthPassword: number,
-  maxLenthPassword: number,
+  minLengthPassword: number,
+  maxLengthPassword: number,
 ): void {
   if (
-    typeof minLenthPassword !== "number" ||
-    typeof maxLenthPassword !== "number"
+    typeof minLengthPassword !== "number" ||
+    typeof maxLengthPassword !== "number"
   ) {
     throw new Error("maxLength and/or minLength must be a number");
   }
 
-  if (minLenthPassword > maxLenthPassword) {
+  if (minLengthPassword > maxLengthPassword) {
     throw new Error("the minimum size cannot be larger than the maximum");
   }
 
-  if (minLenthPassword < 1 || maxLenthPassword < 1) {
+  if (minLengthPassword < 1 || maxLengthPassword < 1) {
     throw new Error("No size can be smaller than 1");
   }
 }
 
 function validatePasswordLength(
   password: string,
-  minLenthPassword: number,
-  maxLenthPassword: number,
+  minLengthPassword: number,
+  maxLengthPassword: number,
   errorMsg: (string | null)[] | undefined,
 ): string | null {
-  if (password.length > maxLenthPassword) {
-    return getErrorMessage(0, minLenthPassword, maxLenthPassword, errorMsg);
+  if (password.length > maxLengthPassword) {
+    return getErrorMessage(0, minLengthPassword, maxLengthPassword, errorMsg);
   }
-  if (password.length < minLenthPassword) {
-    return getErrorMessage(1, minLenthPassword, maxLenthPassword, errorMsg);
+  if (password.length < minLengthPassword) {
+    return getErrorMessage(1, minLengthPassword, maxLengthPassword, errorMsg);
   }
   return null;
 }
@@ -193,8 +179,8 @@ function validatePasswordOptions(
 
 function getErrorMessage(
   index: number,
-  minLenthPassword: number,
-  maxLenthPassword: number,
+  minLengthPassword: number,
+  maxLengthPassword: number,
   errorMsg: (string | null)[] | undefined,
 ): string {
   const errorMessage: string | null = errorMsg
@@ -204,10 +190,10 @@ function getErrorMessage(
     errorMessage === "This password is too long" ||
     errorMessage === "Password too short"
   ) {
-    if (maxLenthPassword === Infinity) {
-      return `Password must be greater than ${minLenthPassword.toString()} characters`;
+    if (maxLengthPassword === Infinity) {
+      return `Password must be greater than ${minLengthPassword.toString()} characters`;
     }
-    return `Password must be between ${minLenthPassword.toString()} and ${maxLenthPassword.toString()} characters`;
+    return `Password must be between ${minLengthPassword.toString()} and ${maxLengthPassword.toString()} characters`;
   }
   return errorMessage ?? defaultErrorMsg[index];
 }

@@ -1,4 +1,5 @@
 import type { ValidateFunctions } from "./types";
+import validateErrorMsg from "./utils/validateErrorMsg";
 
 const defaultErrorMsg: string[] = [
   "Phone number cannot be empty",
@@ -21,17 +22,7 @@ function validatePhoneNumber(
     throw new TypeError("The input should be a string.");
   }
   // Check to see if the passed error messages are valid; otherwise, return an error
-  if (errorMsg) {
-    if (!Array.isArray(errorMsg))
-      throw new Error("errorMsg must be an Array or null");
-    for (const element of errorMsg) {
-      if (element != null && typeof element !== "string") {
-        throw new TypeError(
-          "All values within the array must be strings or null/undefined.",
-        );
-      }
-    }
-  }
+  validateErrorMsg(errorMsg);
 
   // Internal function to get the error message
   function getErrorMessage(index: number): string {

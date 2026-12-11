@@ -1,4 +1,5 @@
 import type { ValidateFunctions } from "./types";
+import validateErrorMsg from "./utils/validateErrorMsg";
 
 const defaultErrorMsg: string[] = [
   "Username cannot be empty",
@@ -35,11 +36,11 @@ const defaultOptionsParams: OptionsParams = {
  * If you want to use a default parameter, use null.
  *
  * Default:
- *  [
-  "Username cannot be empty",
-  "Username must be between ${maxLenthUsername} and ${maxLenthUsername} characters",
-  "Username must be between ${maxLenthUsername} and ${maxLenthUsername} characters",
-];
+ * [
+ *   "Username cannot be empty",
+ *   "Username too short", // Username must be between ${minLength} and ${maxLength} characters
+ *   "This username is too long", // Username must be between ${minLength} and ${maxLength} characters
+ * ]
  *
  * Create a list of errors separated by commas in strings
  * @returns An object with "isValid" (boolean) and "errorMsg" (string) properties.
@@ -59,8 +60,8 @@ function validateUsername(
 
   validateErrorMsg(errorMsg);
 
-  const minLenthUsername: number = minLength ?? 1;
-  const maxLenthUsername: number = maxLength ?? Infinity;
+  const minLengthUsername: number = minLength ?? 1;
+  const maxLengthUsername: number = maxLength ?? Infinity;
 
   if (!username) {
     return {
@@ -68,33 +69,33 @@ function validateUsername(
       errorMsg: getErrorMessage(
         0,
         errorMsg,
-        minLenthUsername,
-        maxLenthUsername,
+        minLengthUsername,
+        maxLengthUsername,
       ),
     };
   }
 
-  validateLengthParams(minLenthUsername, maxLenthUsername);
+  validateLengthParams(minLengthUsername, maxLengthUsername);
 
-  if (username.length < minLenthUsername) {
+  if (username.length < minLengthUsername) {
     return {
       isValid: false,
       errorMsg: getErrorMessage(
         1,
         errorMsg,
-        minLenthUsername,
-        maxLenthUsername,
+        minLengthUsername,
+        maxLengthUsername,
       ),
     };
   }
-  if (username.length > maxLenthUsername) {
+  if (username.length > maxLengthUsername) {
     return {
       isValid: false,
       errorMsg: getErrorMessage(
         2,
         errorMsg,
-        minLenthUsername,
-        maxLenthUsername,
+        minLengthUsername,
+        maxLengthUsername,
       ),
     };
   }
@@ -112,36 +113,22 @@ function validateUsername(
   };
 }
 
-function validateErrorMsg(errorMsg: (string | null)[] | undefined): void {
-  if (errorMsg) {
-    if (!Array.isArray(errorMsg))
-      throw new Error("errorMsg must be an Array or null");
-    for (const element of errorMsg) {
-      if (element != null && typeof element !== "string") {
-        throw new TypeError(
-          "All values within the array must be strings or null/undefined.",
-        );
-      }
-    }
-  }
-}
-
 function validateLengthParams(
-  minLenthUsername: number,
-  maxLenthUsername: number,
+  minLengthUsername: number,
+  maxLengthUsername: number,
 ): void {
   if (
-    typeof minLenthUsername !== "number" ||
-    typeof maxLenthUsername !== "number"
+    typeof minLengthUsername !== "number" ||
+    typeof maxLengthUsername !== "number"
   ) {
     throw new Error("maxLength or minLength must be a number");
   }
 
-  if (minLenthUsername > maxLenthUsername) {
+  if (minLengthUsername > maxLengthUsername) {
     throw new Error("Minimum cannot be greater than maximum");
   }
 
-  if (minLenthUsername < 1 || maxLenthUsername < 1) {
+  if (minLengthUsername < 1 || maxLengthUsername < 1) {
     throw new Error("Size parameters cannot be less than one");
   }
 }
@@ -149,8 +136,8 @@ function validateLengthParams(
 function getErrorMessage(
   index: number,
   errorMsg: (string | null)[] | undefined,
-  minLenthUsername: number,
-  maxLenthUsername: number,
+  minLengthUsername: number,
+  maxLengthUsername: number,
 ): string {
   const errorMessage: string | null = errorMsg
     ? errorMsg[index]
@@ -159,7 +146,7 @@ function getErrorMessage(
     errorMessage === "Username too short" ||
     errorMessage === "This username is too long"
   ) {
-    return `Username must be between ${minLenthUsername.toString()} and ${maxLenthUsername.toString()} characters`;
+    return `Username must be between ${minLengthUsername.toString()} and ${maxLengthUsername.toString()} characters`;
   }
   return errorMessage ?? defaultErrorMsg[index];
 }

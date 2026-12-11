@@ -1,4 +1,5 @@
 import type { ValidateFunctions } from "./types";
+import validateErrorMsg from "./utils/validateErrorMsg";
 
 const defaultErrorMsg: string[] = [
   "CPF invalid",
@@ -28,18 +29,7 @@ function cpfIsValid(
     throw new TypeError("The input should be a string.");
   }
 
-  if (errorMsg) {
-    if (!Array.isArray(errorMsg)) {
-      throw new TypeError("Must be an Array");
-    }
-    for (const element of errorMsg) {
-      if (element != null && typeof element !== "string") {
-        throw new TypeError(
-          "All values within the array must be strings or null/undefined.",
-        );
-      }
-    }
-  }
+  validateErrorMsg(errorMsg, "Must be an Array", TypeError);
 
   function getErrorMessage(index: number): string {
     const errorMessage: string | null = errorMsg ? errorMsg[index] : null;

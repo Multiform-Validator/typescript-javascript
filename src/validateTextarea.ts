@@ -1,4 +1,5 @@
 import type { ValidateFunctions } from "./types";
+import validateErrorMsg from "./utils/validateErrorMsg";
 
 const defaultErrorMsg: string[] = [
   "This textarea is too big",
@@ -24,9 +25,9 @@ const defaultOptionsParams: OptionsParams = {
  *
  * default:
  * [
-  'Textarea cannot exceed ${maxTextAreaLength} characters',
-  'Can not be empty',
-];
+ *   'This textarea is too big', // Textarea cannot exceed ${maxLength} characters
+ *   'Can not be empty',
+ * ]
  * @returns An object with 'isValid' (boolean) and 'errorMsg' (string) properties.
  */
 function validateTextarea(
@@ -38,17 +39,7 @@ function validateTextarea(
   }
   // Check para saber se as mensagens que sao passadas sao validas
   // caso contrario retorna um ERRO
-  if (errorMsg) {
-    if (!Array.isArray(errorMsg))
-      throw new Error("errorMsg must be an Array or null");
-    for (const element of errorMsg) {
-      if (element != null && typeof element !== "string") {
-        throw new TypeError(
-          "All values within the array must be strings or null/undefined.",
-        );
-      }
-    }
-  }
+  validateErrorMsg(errorMsg);
 
   const maxTextAreaLength: number = maxLength ?? 50;
 

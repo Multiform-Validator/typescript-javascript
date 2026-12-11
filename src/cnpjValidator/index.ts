@@ -4,6 +4,7 @@ import { isDigit } from "./characters";
 import { CNPJ_SIZE, CNPJ_SIZE_WITHOUT_DV } from "./constants";
 import extractCnpjCharacters from "./extractCnpjCharacters";
 import isFormationValid from "./isFormationValid";
+import validateErrorMsg from "../utils/validateErrorMsg";
 
 const defaultErrorMsg: string[] = [
   "CNPJ invalid",
@@ -48,19 +49,7 @@ function cnpjIsValid(
 
   // Check para saber se as mensagens que sao passadas sao validas
   // caso contrario retorna um ERRO
-  if (errorMsg) {
-    if (!Array.isArray(errorMsg)) {
-      throw new Error("Must be an Array");
-    }
-
-    for (const element of errorMsg) {
-      if (element != null && typeof element !== "string") {
-        throw new TypeError(
-          "All values within the array must be strings or null/undefined.",
-        );
-      }
-    }
-  }
+  validateErrorMsg(errorMsg, "Must be an Array");
 
   // Função interna para obter a mensagem de erro
   function getErrorMessage(index: number): string {

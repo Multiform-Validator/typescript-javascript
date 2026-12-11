@@ -1,4 +1,5 @@
 import type { ValidateFunctions } from "./types";
+import validateErrorMsg from "./utils/validateErrorMsg";
 
 const defaultErrorMsg: string[] = [
   "US phone number cannot be empty",
@@ -22,17 +23,7 @@ function validateUSPhoneNumber(
     throw new TypeError("The input should be a string.");
   }
   // Check to see if the passed error messages are valid; otherwise, return an error
-  if (errorMsg) {
-    if (!Array.isArray(errorMsg))
-      throw new Error("errorMsg must be an Array or null");
-    for (const element of errorMsg) {
-      if (element != null && typeof element !== "string") {
-        throw new TypeError(
-          "All values within the array must be strings or null/undefined.",
-        );
-      }
-    }
-  }
+  validateErrorMsg(errorMsg);
   // Regular expression to validate USA phone numbers
   const usPhoneNumberRegex: RegExp =
     /^(1\s?)?(\(\d{3}\)|\d{3})(\s?|-)\d{3}(\s?|-)\d{4}$/;
