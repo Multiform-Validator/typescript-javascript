@@ -1,7 +1,5 @@
-# This workflow runs the tests and stages a new version on npm when a release is created.
+# This workflow runs the tests and publishes a new version on npm when a release is created.
 # Authentication uses npm Trusted Publishing (OIDC), so no npm token is needed.
-# The staged version must be approved by a maintainer (with 2FA) before it is published:
-# npmjs.com > package > "Staged Packages" tab, or `npm stage approve <stage-id>`.
 # For more information see: https://docs.npmjs.com/trusted-publishers
 
 name: Node.js Package
@@ -36,6 +34,6 @@ jobs:
         run: pnpm format
       - name: Build
         run: pnpm build
-      # Requires npm >= 11.15.0 (bundled with Node 24)
-      - name: Stage publish to NPM
-        run: npm stage publish
+      # Requires npm >= 11.5.1 (bundled with Node 24)
+      - name: Publish to NPM
+        run: npm publish
