@@ -8,6 +8,7 @@ const defaultErrorMsg: string[] = [
   "Surname cannot contain special characters",
   "This surname is not valid",
   "Surname too big, try again",
+  "Surname too short",
 ];
 
 type OptionsParams = PersonNameOptionsParams;
@@ -15,6 +16,7 @@ type OptionsParams = PersonNameOptionsParams;
 const defaultOptionsParams: OptionsParams = {
   minLength: undefined,
   maxLength: undefined,
+  isRequired: true,
   errorMsg: defaultErrorMsg,
 };
 
@@ -22,15 +24,24 @@ const defaultOptionsParams: OptionsParams = {
  * @param surname
  * @param minLength
  * @param maxLength
+ * @param isRequired
  * @param errorMsg
  * @default minLength number: default: 1
- * @default maxLength number: default: 25
- * @example validateSurname('Jackson', { minLength: 3, maxLength: 25 });
- * @info minLength cannot be greater than maxLength
- * @description Letters of any language (including accents) are accepted, and
- * spaces, hyphens and apostrophes are accepted between letters.
+ * @default maxLength number: default: 100
+ * @default isRequired boolean: default: true
+ * @example validateSurname('de Oliveira Albuquerque Cavalcanti'); // Returns { isValid: true, errorMsg: null }
+ * @example validateSurname('  José  '); // Returns { isValid: true, errorMsg: null } (surrounding spaces are ignored)
+ * @example validateSurname('', { isRequired: false }); // Returns { isValid: true, errorMsg: null }
+ * @info minLength cannot be greater than maxLength. Both must be integers.
+ * @description Letters of any language (including accents) are accepted.
+ * Between words, a single space, hyphen (- ‐ ‑ –) or apostrophe (' ’) is accepted.
+ * A dot is accepted after a word, for abbreviations ("St. John", "J. R. R.").
  *
- * This function returns 5 errors in the following order,
+ * The value is normalized to NFC and trimmed before validation, and the length
+ * is counted in Unicode code points. The value itself is not changed: trim it
+ * before saving.
+ *
+ * This function returns 6 errors in the following order,
  *
  * default:
  *
@@ -40,6 +51,7 @@ const defaultOptionsParams: OptionsParams = {
  *   'Surname cannot contain special characters',
  *   'This surname is not valid',
  *   'Surname too big, try again',
+ *   'Surname too short',
  * ]
  * @returns An object with 'isValid' (boolean) and 'errorMsg' (string) properties.
  */
@@ -47,7 +59,7 @@ function validateSurname(
   surname: string,
   options: OptionsParams = defaultOptionsParams,
 ): ValidateFunctions {
-  return validatePersonName(surname, options, defaultErrorMsg, 25);
+  return validatePersonName(surname, options, defaultErrorMsg, 100);
 }
 
 export default validateSurname;

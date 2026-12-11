@@ -32,10 +32,33 @@ describe("validateSurname", () => {
     expect(result.errorMsg).toBe("Surname cannot be empty");
   });
 
-  it("should return false if (/(\\w)\\1\\1/.test(surname)) is true", () => {
-    const result: ValidateFunctions = validateSurname("Johnnn");
-    expect(result.isValid).toBe(false);
-    expect(result.errorMsg).toBe("This surname is not valid");
+  it("should reject a surname with the same letter three times in a row", () => {
+    expect(validateSurname("Johnnn").errorMsg).toBe(
+      "This surname is not valid",
+    );
+    expect(validateSurname("aaa").errorMsg).toBe("This surname is not valid");
+  });
+
+  it("should reject repeated letters regardless of case", () => {
+    expect(validateSurname("Aaa").errorMsg).toBe("This surname is not valid");
+    expect(validateSurname("JohNNn").errorMsg).toBe(
+      "This surname is not valid",
+    );
+  });
+
+  it("should reject the same accented letter three times in NFC and NFD", () => {
+    expect(validateSurname("Joééé".normalize("NFC")).errorMsg).toBe(
+      "This surname is not valid",
+    );
+    expect(validateSurname("Joééé".normalize("NFD")).errorMsg).toBe(
+      "This surname is not valid",
+    );
+  });
+
+  it("should accept real surnames with double letters", () => {
+    expect(validateSurname("Llewellyn").isValid).toBe(true);
+    expect(validateSurname("Isaac").isValid).toBe(true);
+    expect(validateSurname("Aaron").isValid).toBe(true);
   });
 
   it("should throw an error if maxLength or minLength less than 1", () => {
@@ -65,14 +88,14 @@ describe("validateSurname", () => {
     });
   });
 
-  it("returns error for invalid surname", () => {
+  it("returns the too short error for a short surname", () => {
     const result: ValidateFunctions = validateSurname("Ja", {
       minLength: 3,
       maxLength: 25,
     });
     expect(result).toEqual({
       isValid: false,
-      errorMsg: "This surname is not valid",
+      errorMsg: "Surname too short",
     });
   });
 
@@ -114,7 +137,7 @@ describe("validateSurname", () => {
       maxLength: 20,
     });
     expect(result.isValid).toBe(false);
-    expect(result.errorMsg).toBe("This surname is not valid");
+    expect(result.errorMsg).toBe("Surname too short");
   });
 
   it("should return false for surnames that are too long", () => {
@@ -180,9 +203,128 @@ describe("validateSurname", () => {
     expect(validateSurname("'").errorMsg).toBe("This surname is not valid");
   });
 
-  it("should invalidate a surname with the same accented letter three times in a row", () => {
-    const result: ValidateFunctions = validateSurname("Joééé");
+  it("should give the same result for NFC and NFD input", () => {
+    const nfc: string = "Joéé".normalize("NFC");
+    const nfd: string = "Joéé".normalize("NFD");
+    expect(validateSurname(nfc)).toEqual(validateSurname(nfd));
+    expect(
+      validateSurname("José".normalize("NFD"), { maxLength: 4 }).isValid,
+    ).toBe(true);
+  });
+
+  it("should reject whitespace other than a single space between words", () => {
+    expect(validateSurname("Ana\tMaria").errorMsg).toBe(
+      "Surname cannot contain special characters",
+    );
+    expect(validateSurname("Ana\nMaria").errorMsg).toBe(
+      "Surname cannot contain special characters",
+    );
+    expect(validateSurname("Ana\u00a0Maria").errorMsg).toBe(
+      "Surname cannot contain special characters",
+    );
+    expect(validateSurname("Ana\u2028Maria").errorMsg).toBe(
+      "Surname cannot contain special characters",
+    );
+  });
+
+  it("should ignore surrounding spaces", () => {
+    expect(validateSurname("  José  ").isValid).toBe(true);
+    expect(validateSurname("José\n").isValid).toBe(true);
+  });
+
+  it("should return the empty message for whitespace-only input", () => {
+    const result: ValidateFunctions = validateSurname("   ");
     expect(result.isValid).toBe(false);
-    expect(result.errorMsg).toBe("This surname is not valid");
+    expect(result.errorMsg).toBe("Surname cannot be empty");
+  });
+
+  it("should accept an empty value when isRequired is false", () => {
+    expect(validateSurname("", { isRequired: false }).isValid).toBe(true);
+    expect(validateSurname("   ", { isRequired: false }).isValid).toBe(true);
+    expect(validateSurname("Jo5é", { isRequired: false }).isValid).toBe(false);
+  });
+
+  it("should return the too short message", () => {
+    const result: ValidateFunctions = validateSurname("Jo", { minLength: 3 });
+    expect(result.isValid).toBe(false);
+    expect(result.errorMsg).toBe("Surname too short");
+  });
+
+  it("should fall back to the default too short message with a custom errorMsg of 5 items", () => {
+    const result: ValidateFunctions = validateSurname("Jo", {
+      minLength: 3,
+      errorMsg: ["a", "b", "c", "d", "e"],
+    });
+    expect(result.errorMsg).toBe("Surname too short");
+  });
+
+  it("should count the length in code points", () => {
+    expect(validateSurname("𝓙𝓸𝓱𝓷", { maxLength: 4 }).isValid).toBe(true);
+  });
+
+  it("should reject combining marks without a letter or stacked marks", () => {
+    expect(validateSurname("\u0301John").errorMsg).toBe(
+      "This surname is not valid",
+    );
+    expect(validateSurname("John\u0301\u0301\u0301\u0301").errorMsg).toBe(
+      "This surname is not valid",
+    );
+  });
+
+  it("should accept Vietnamese names with stacked accents", () => {
+    expect(validateSurname("Nguyễn").isValid).toBe(true);
+    expect(validateSurname("Nguye\u0302\u0303n").isValid).toBe(true);
+  });
+
+  it("should return the numbers message for non-ASCII digits", () => {
+    expect(validateSurname("Jo٣n").errorMsg).toBe(
+      "Surname cannot contain numbers",
+    );
+  });
+
+  it("should accept typographic hyphens", () => {
+    expect(validateSurname("Mary–Kate").isValid).toBe(true);
+    expect(validateSurname("Mary‐Kate").isValid).toBe(true);
+  });
+
+  it("should accept dots only after a word", () => {
+    expect(validateSurname("St. John").isValid).toBe(true);
+    expect(validateSurname("J. R. R.").isValid).toBe(true);
+    expect(validateSurname("J.R.").isValid).toBe(true);
+    expect(validateSurname(".John").errorMsg).toBe("This surname is not valid");
+    expect(validateSurname("John..").errorMsg).toBe(
+      "This surname is not valid",
+    );
+    expect(validateSurname("John .Doe").errorMsg).toBe(
+      "This surname is not valid",
+    );
+  });
+
+  it("should throw when minLength or maxLength is not an integer", () => {
+    expect(() => validateSurname("John", { minLength: NaN })).toThrow(
+      "maxLength or minLength must be a number and cannot be less than 1",
+    );
+    expect(() => validateSurname("John", { maxLength: NaN })).toThrow(
+      "maxLength or minLength must be a number and cannot be less than 1",
+    );
+    expect(() => validateSurname("John", { minLength: 1.5 })).toThrow(
+      "maxLength or minLength must be a number and cannot be less than 1",
+    );
+  });
+
+  it("should accept long real surnames with the default maxLength of 100", () => {
+    expect(validateSurname("de Oliveira Albuquerque Cavalcanti").isValid).toBe(
+      true,
+    );
+    expect(
+      validateSurname(
+        "de Oliveira Albuquerque Cavalcanti Pires de Mello Bragança Saxe-Coburgo e Gotha Orléans e Silva Neto",
+      ).isValid,
+    ).toBe(true);
+    expect(
+      validateSurname(
+        "de Oliveira Albuquerque Cavalcanti Pires de Mello Bragança Saxe-Coburgo e Gotha Orléans e Silva Netos",
+      ).errorMsg,
+    ).toBe("Surname too big, try again");
   });
 });

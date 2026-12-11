@@ -4,15 +4,39 @@ import validateErrorMsg from "./validateErrorMsg";
 export interface PersonNameOptionsParams {
   minLength?: number;
   maxLength?: number;
+  isRequired?: boolean;
   errorMsg?: (string | null)[];
 }
 
+const EMPTY_INDEX: number = 0;
+const NUMBERS_INDEX: number = 1;
+const SPECIAL_CHARACTERS_INDEX: number = 2;
+const NOT_VALID_INDEX: number = 3;
+const TOO_BIG_INDEX: number = 4;
+const TOO_SHORT_INDEX: number = 5;
+
+// Uma letra de qualquer idioma seguida de ate 2 marcas combinantes (acentos).
+// Depois do NFC, nomes reais tem no maximo 2; mais que isso e texto "zalgo".
+const WORD: string = "(?:\\p{L}\\p{M}{0,2})+";
+// Espaco, hifens (- ‐ ‑ –) e apostrofos (' ’) entre palavras,
+// ou ponto de abreviacao seguido opcionalmente de espaco ("St. John", "J.R.")
+const SEPARATOR: string = "(?:[ \\-\\u2010\\u2011\\u2013'\\u2019]|\\. ?)";
+
+const ALLOWED_CHARACTERS_REGEX: RegExp = /^[\p{L}\p{M} \-‐‑–'’.]+$/u;
+const STRUCTURE_REGEX: RegExp = new RegExp(
+  `^${WORD}(?:${SEPARATOR}${WORD})*\\.?$`,
+  "u",
+);
+const NUMBER_REGEX: RegExp = /\p{N}/u;
+// Mesma letra 3 vezes seguidas, sem diferenciar maiusculas ("aaa", "Aaa", "Johnnn")
+const REPEATED_LETTER_REGEX: RegExp = /(\p{L})\1\1/iu;
+
 function validateLengths(minLength: number, maxLength: number): void {
   if (
-    maxLength < 1 ||
+    !Number.isInteger(minLength) ||
+    !Number.isInteger(maxLength) ||
     minLength < 1 ||
-    typeof minLength !== "number" ||
-    typeof maxLength !== "number"
+    maxLength < 1
   ) {
     throw new Error(
       "maxLength or minLength must be a number and cannot be less than 1",
@@ -27,8 +51,11 @@ function validateLengths(minLength: number, maxLength: number): void {
 /**
  * Shared implementation of validateName and validateSurname.
  *
+ * The value is normalized to NFC and trimmed before validation, and the length
+ * is counted in Unicode code points.
+ *
  * The error messages follow this order:
- * [empty, contains numbers, contains special characters, not valid, too big]
+ * [empty, contains numbers, contains special characters, not valid, too big, too short]
  * @param value The name or surname to validate.
  * @param options The options passed by the user.
  * @param defaultErrorMsg The default error messages of the caller.
@@ -36,7 +63,7 @@ function validateLengths(minLength: number, maxLength: number): void {
  */
 export default function validatePersonName(
   value: string,
-  { minLength, maxLength, errorMsg }: PersonNameOptionsParams,
+  { minLength, maxLength, isRequired, errorMsg }: PersonNameOptionsParams,
   defaultErrorMsg: string[],
   defaultMaxLength: number,
 ): ValidateFunctions {
@@ -51,7 +78,7 @@ export default function validatePersonName(
 
   validateLengths(minValueLength, maxValueLength);
 
-  function getErrorMessage(index: number): ValidateFunctions {
+  function createErrorResponse(index: number): ValidateFunctions {
     const errorMessage: string | null | undefined = errorMsg
       ? errorMsg[index]
       : null;
@@ -62,35 +89,46 @@ export default function validatePersonName(
     };
   }
 
-  if (!value) {
-    return getErrorMessage(0);
+  // NFC garante o mesmo resultado para "é" (1 caractere) e "e" + acento combinante
+  const normalizedValue: string = value.normalize("NFC").trim();
+
+  if (!normalizedValue) {
+    if (isRequired === false) {
+      return {
+        isValid: true,
+        errorMsg: null,
+      };
+    }
+
+    return createErrorResponse(EMPTY_INDEX);
   }
 
-  if (value.length > maxValueLength) {
-    return getErrorMessage(4);
+  // Conta code points, para que letras fora do BMP contem como 1
+  const valueLength: number = Array.from(normalizedValue).length;
+
+  if (valueLength > maxValueLength) {
+    return createErrorResponse(TOO_BIG_INDEX);
   }
 
-  if (value.length < minValueLength) {
-    return getErrorMessage(3);
+  if (valueLength < minValueLength) {
+    return createErrorResponse(TOO_SHORT_INDEX);
   }
 
-  if (/\d/.test(value)) {
-    return getErrorMessage(1);
+  if (NUMBER_REGEX.test(normalizedValue)) {
+    return createErrorResponse(NUMBERS_INDEX);
   }
 
-  // Letras de qualquer idioma (inclusive acentuadas), espaco, hifen e apostrofo
-  if (/[^\p{L}\p{M}\s'’-]/u.test(value)) {
-    return getErrorMessage(2);
+  if (!ALLOWED_CHARACTERS_REGEX.test(normalizedValue)) {
+    return createErrorResponse(SPECIAL_CHARACTERS_INDEX);
   }
 
-  // Separadores (espaco, hifen, apostrofo) so podem aparecer entre letras
-  if (!/^[\p{L}\p{M}]+(?:[\s'’-][\p{L}\p{M}]+)*$/u.test(value)) {
-    return getErrorMessage(3);
+  // Separadores so podem aparecer entre palavras e marcas so depois de letras
+  if (!STRUCTURE_REGEX.test(normalizedValue)) {
+    return createErrorResponse(NOT_VALID_INDEX);
   }
 
-  // Mesma letra 3 vezes seguidas
-  if (/(\p{L})\1\1/u.test(value)) {
-    return getErrorMessage(3);
+  if (REPEATED_LETTER_REGEX.test(normalizedValue)) {
+    return createErrorResponse(NOT_VALID_INDEX);
   }
 
   return {
