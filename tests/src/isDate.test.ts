@@ -66,4 +66,38 @@ describe("isDate", () => {
     const result: boolean = isDate("2000-02-29");
     expect(result).toBe(true);
   });
+
+  it("should return true for DD/MM/YYYY and DD-MM-YYYY dates", () => {
+    expect(isDate("31/12/2022")).toBe(true);
+    expect(isDate("24-07-2023")).toBe(true);
+  });
+
+  it("should return false when the date is invalid as both MM/DD and DD/MM", () => {
+    expect(isDate("31/31/2022")).toBe(false);
+    expect(isDate("00/12/2022")).toBe(false);
+  });
+
+  it("should return false for dates with mixed separators", () => {
+    expect(isDate("2022/12-31")).toBe(false);
+    expect(isDate("12-31/2022")).toBe(false);
+  });
+
+  it("should return false for an invalid month name", () => {
+    expect(isDate("Foo 1, 2020")).toBe(false);
+    expect(isDate("Decembr 31, 2022")).toBe(false);
+  });
+
+  it("should return true for abbreviated and case-insensitive month names", () => {
+    expect(isDate("Dec 31, 2022")).toBe(true);
+    expect(isDate("december 31, 2022")).toBe(true);
+  });
+
+  it("should return false for an invalid day with month name", () => {
+    expect(isDate("February 30, 2022")).toBe(false);
+    expect(isDate("April 0, 2022")).toBe(false);
+  });
+
+  it("should return false for years with less than 4 digits", () => {
+    expect(isDate("0999-12-31")).toBe(false);
+  });
 });

@@ -36,4 +36,23 @@ describe("isCEP", () => {
     const result: boolean = isCEP("1234567aa");
     expect(result).toBe(false);
   });
+
+  it("should return true when the input has surrounding whitespace", () => {
+    const result: boolean = isCEP(" 12345-678 ");
+    expect(result).toBe(true);
+  });
+
+  it("should return false when the input has letters even with 8 digits", () => {
+    expect(isCEP("12a34567-8")).toBe(false);
+    expect(isCEP("1234-5678")).toBe(false);
+  });
+
+  it("should return false when the mask is in the wrong position", () => {
+    expect(isCEP("123-45678")).toBe(false);
+    expect(isCEP("1234.5678")).toBe(false);
+  });
+
+  it("should return false when the input is empty", () => {
+    expect(isCEP("")).toBe(false);
+  });
 });

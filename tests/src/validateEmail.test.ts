@@ -135,4 +135,38 @@ describe("validateEmail", () => {
     expect(result.isValid).toBe(false);
     expect(result.errorMsg).toBe("This e-mail is not valid");
   });
+
+  it("should accept allowed domains written without '@'", () => {
+    const result: ValidateFunctions = validateEmail("joao@mydomain.com", {
+      validDomains: ["mydomain.com"],
+    });
+    expect(result.isValid).toBe(true);
+  });
+
+  it("should compare allowed domains case-insensitively", () => {
+    const result: ValidateFunctions = validateEmail("joao@MyDomain.com", {
+      validDomains: ["@mydomain.com"],
+    });
+    expect(result.isValid).toBe(true);
+  });
+
+  it("should not allow a domain that only ends with an allowed domain", () => {
+    const evil: ValidateFunctions = validateEmail("x@evilgmail.com", {
+      validDomains: ["gmail.com"],
+    });
+    const subdomain: ValidateFunctions = validateEmail("x@mail.gmail.com", {
+      validDomains: ["gmail.com"],
+    });
+    expect(evil.isValid).toBe(false);
+    expect(evil.errorMsg).toBe("Email domain is not allowed.");
+    expect(subdomain.isValid).toBe(false);
+  });
+
+  it("should not treat the dot of the default domains as a wildcard", () => {
+    const result: ValidateFunctions = validateEmail("x@gmailxcom.com", {
+      validDomains: true,
+    });
+    expect(result.isValid).toBe(false);
+    expect(result.errorMsg).toBe("Email domain is not allowed.");
+  });
 });

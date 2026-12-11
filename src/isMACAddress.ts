@@ -2,7 +2,13 @@
  * @example isMACAddress('001A2B3C4D5E');
  * @example isMACAddress('00:1A:2B:3C:4D:5E');
  * @example isMACAddress('00-1A-2B-3C-4D-5E');
- * @description Values have to be passed as a string
+ * @example isMACAddress('001A.2B3C.4D5E');
+ * @description Values have to be passed as a string.
+ *
+ * Accepted formats (case-insensitive):
+ * - 12 hexadecimal characters without separator
+ * - 6 groups of 2 separated by ':' or '-' (the same separator in all groups)
+ * - 3 groups of 4 separated by '.'
  * @returns return true or false
  */
 function isMACAddress(mac: string): boolean {
@@ -11,19 +17,17 @@ function isMACAddress(mac: string): boolean {
     throw new TypeError("The input should be a string.");
   }
 
-  // Remover todos os caracteres não alfanuméricos
-  const cleanedMac: string = mac.replace(/[^0-9A-Fa-f]/g, "");
+  const withoutSeparatorRegex: RegExp = /^[0-9A-F]{12}$/i;
+  // O backreference \1 garante o mesmo separador em todos os grupos
+  const colonOrHyphenRegex: RegExp =
+    /^[0-9A-F]{2}([:-])(?:[0-9A-F]{2}\1){4}[0-9A-F]{2}$/i;
+  const dotRegex: RegExp = /^[0-9A-F]{4}\.[0-9A-F]{4}\.[0-9A-F]{4}$/i;
 
-  // Verificar se o comprimento é válido (12 caracteres)
-  if (cleanedMac.length !== 12) {
-    return false;
-  }
-
-  // Expressão regular para verificar o padrão de endereço MAC
-  const macPattern: RegExp = /^([0-9A-Fa-f]{2}){6}$/;
-
-  // Verificar se o endereço MAC corresponde ao padrão
-  return macPattern.test(cleanedMac);
+  return (
+    withoutSeparatorRegex.test(mac) ||
+    colonOrHyphenRegex.test(mac) ||
+    dotRegex.test(mac)
+  );
 }
 
 export default isMACAddress;

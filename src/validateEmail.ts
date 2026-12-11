@@ -83,7 +83,9 @@ function validateEmail(
     throw new TypeError("The input should be a string.");
   }
 
-  const regex: RegExp | null = getDomainRegex(validDomains ?? false);
+  const allowedDomains: string[] | null = getAllowedDomains(
+    validDomains ?? false,
+  );
 
   validateErrorMsg(errorMsg);
 
@@ -96,7 +98,7 @@ function validateEmail(
     };
   }
 
-  if (regex && !regex.test(email)) {
+  if (allowedDomains && !isDomainAllowed(email, allowedDomains)) {
     return {
       isValid: false,
       errorMsg: getErrorMessage(4, errorMsg, maxEmailLength),
@@ -126,17 +128,36 @@ function validateEmail(
   };
 }
 
-function getDomainRegex(validDomains: boolean | string[]): RegExp | null {
+/**
+ * Normalizes the allowed domains: removes the leading '@' and converts to lowercase,
+ * so both '@gmail.com' and 'gmail.com' are accepted.
+ */
+function getAllowedDomains(validDomains: boolean | string[]): string[] | null {
   if (Array.isArray(validDomains) && validDomains.length > 0) {
-    const validDomainsCustom: string[] = validDomains.map((domain: string) =>
-      domain.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+    return validDomains.map((domain: string) =>
+      domain.replace(/^@/, "").toLowerCase(),
     );
-    return new RegExp(`${validDomainsCustom.join("|")}$`, "i");
   }
+
   if (validDomains) {
-    return new RegExp(`${validDomainsDefault.join("|")}$`, "i");
+    return validDomainsDefault.map((domain: string) =>
+      domain.replace(/^@/, "").toLowerCase(),
+    );
   }
+
   return null;
+}
+
+/**
+ * Compares the whole domain (the part after the last '@'), so 'gmail.com'
+ * does not allow 'evilgmail.com' or 'gmail.com.evil.com'.
+ */
+function isDomainAllowed(email: string, allowedDomains: string[]): boolean {
+  const emailDomain: string = email
+    .slice(email.lastIndexOf("@") + 1)
+    .toLowerCase();
+
+  return allowedDomains.includes(emailDomain);
 }
 
 function validateErrorMsg(errorMsg: (string | null)[] | undefined): void {

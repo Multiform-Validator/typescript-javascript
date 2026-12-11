@@ -72,10 +72,15 @@ function validateName(
   if (RegExp(/\d/).exec(name)) {
     return createInvalidResult(getErrorMessage(1));
   }
-  if (RegExp(/[^\w\s]/).exec(name)) {
+  // Letras de qualquer idioma (inclusive acentuadas), espaco, hifen e apostrofo
+  if (/[^\p{L}\p{M}\s'’-]/u.test(name)) {
     return createInvalidResult(getErrorMessage(2));
   }
-  if (/(\w)\1\1/.test(name)) {
+  // Separadores (espaco, hifen, apostrofo) so podem aparecer entre letras
+  if (!/^[\p{L}\p{M}]+(?:[\s'’-][\p{L}\p{M}]+)*$/u.test(name)) {
+    return createInvalidResult(getErrorMessage(3));
+  }
+  if (/(\p{L})\1\1/u.test(name)) {
     return createInvalidResult(getErrorMessage(3));
   }
 

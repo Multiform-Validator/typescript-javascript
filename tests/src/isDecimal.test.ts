@@ -263,4 +263,22 @@ describe("isDecimal", () => {
     const result: boolean = isDecimal("123.-45");
     expect(result).toBe(false);
   });
+
+  it("should return false for signed integers", () => {
+    expect(isDecimal("-5")).toBe(false);
+    expect(isDecimal("+5")).toBe(false);
+    expect(isDecimal(-5)).toBe(false);
+  });
+
+  it("should return false when there are no digits after the separator", () => {
+    expect(isDecimal("5.")).toBe(false);
+    expect(isDecimal("5,")).toBe(false);
+    expect(isDecimal(".")).toBe(false);
+  });
+
+  it("should return true for decimals with comma or without integer part", () => {
+    expect(isDecimal("123,45")).toBe(true);
+    expect(isDecimal(".5")).toBe(true);
+    expect(isDecimal("-0.5")).toBe(true);
+  });
 });

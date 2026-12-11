@@ -29,7 +29,9 @@ function cpfIsValid(
   }
 
   if (errorMsg) {
-    if (!Array.isArray(errorMsg)) throw new TypeError("Must be an Array");
+    if (!Array.isArray(errorMsg)) {
+      throw new TypeError("Must be an Array");
+    }
     for (const element of errorMsg) {
       if (element != null && typeof element !== "string") {
         throw new TypeError(
@@ -51,7 +53,17 @@ function cpfIsValid(
     };
   }
 
-  const cpfClean: string = cpf.replace(/\D+/g, "");
+  const cpfTrimmed: string = cpf.trim();
+
+  // Apenas digitos e a mascara ('.' e '-') sao permitidos
+  if (!/^[\d.-]+$/.test(cpfTrimmed)) {
+    return {
+      isValid: false,
+      errorMsg: getErrorMessage(2),
+    };
+  }
+
+  const cpfClean: string = cpfTrimmed.replace(/\D+/g, "");
 
   if (/^(\d)\1{10}$/.test(cpfClean)) {
     return {

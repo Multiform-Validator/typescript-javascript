@@ -2,9 +2,11 @@
  * @example isMD5('d41d8cd98f00b204e9800998ecf8427e'); // true
  * @example isMD5('6df23dc03f9b54cc38a0fc1483df6e21'); // true
  * @example isMD5('Hello'); // false (not a valid MD5 hash)
- * @example isMD5('123'); // false (not a valid MD5 hash)
+ * @example isMD5('zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'); // false (not hexadecimal)
  * @example isMD5('d41d8cd98f00b204e9800998ecf8427e123'); // false (too long)
- * @description Values have to be passed as a string
+ * @description Checks if the value has the format of an MD5 hash:
+ * exactly 32 hexadecimal characters (case-insensitive).
+ * Leading and trailing whitespace is ignored.
  * @returns true or false
  */
 function isMD5(value: string): boolean {
@@ -12,22 +14,9 @@ function isMD5(value: string): boolean {
     throw new TypeError("Input value must be a string.");
   }
 
-  const trimmedValue: string = value.trim();
-  if (trimmedValue.length !== 32) {
-    return false;
-  }
+  const md5Regex: RegExp = /^[0-9a-f]{32}$/i;
 
-  const allDigitsEqualRegex: RegExp = /^(\d)\1+$/;
-  if (allDigitsEqualRegex.test(trimmedValue)) {
-    return false;
-  }
-
-  const weakHashes: string[] = ["d41d8cd98f00b204e9800998ecf8427e"];
-  if (weakHashes.includes(trimmedValue)) {
-    return false;
-  }
-
-  return true;
+  return md5Regex.test(value.trim());
 }
 
 export default isMD5;

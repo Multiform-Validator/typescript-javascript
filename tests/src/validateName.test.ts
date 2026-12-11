@@ -114,4 +114,34 @@ describe("validateName", () => {
       }),
     ).toThrow("errorMsg must be an Array or null");
   });
+
+  it("should validate names with accents, hyphens, apostrophes and spaces", () => {
+    expect(validateName("José").isValid).toBe(true);
+    expect(validateName("João").isValid).toBe(true);
+    expect(validateName("Müller").isValid).toBe(true);
+    expect(validateName("Ana-Maria").isValid).toBe(true);
+    expect(validateName("Ana Maria").isValid).toBe(true);
+    expect(validateName("D'Ávila").isValid).toBe(true);
+    expect(validateName("Zoë").isValid).toBe(true);
+  });
+
+  it("should invalidate a name with underscore", () => {
+    const result: ValidateFunctions = validateName("Jo_ao");
+    expect(result.isValid).toBe(false);
+    expect(result.errorMsg).toBe("Name cannot contain special characters");
+  });
+
+  it("should invalidate a name with separators at the edges or repeated", () => {
+    expect(validateName("-Ana").errorMsg).toBe("This name is not valid");
+    expect(validateName("Ana-").errorMsg).toBe("This name is not valid");
+    expect(validateName("Ana--Maria").errorMsg).toBe("This name is not valid");
+    expect(validateName("Ana  Maria").errorMsg).toBe("This name is not valid");
+    expect(validateName("'").errorMsg).toBe("This name is not valid");
+  });
+
+  it("should invalidate a name with the same accented letter three times in a row", () => {
+    const result: ValidateFunctions = validateName("Joééé");
+    expect(result.isValid).toBe(false);
+    expect(result.errorMsg).toBe("This name is not valid");
+  });
 });

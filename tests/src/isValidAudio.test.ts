@@ -124,5 +124,27 @@ describe("isValidAudio", () => {
     });
     expect(result).toBe(false);
   });
+
+  it("should return false for a WebP image (RIFF container but not WAVE)", () => {
+    const webpBuffer: Buffer = fs.readFileSync(
+      path.join(
+        __dirname,
+        "..",
+        "assets",
+        "isValidImage",
+        "valid",
+        "valid.webp",
+      ),
+    );
+    expect(isValidAudio(webpBuffer)).toBe(false);
+  });
+
+  it("should return false for an AVI header (RIFF container but not WAVE)", () => {
+    const aviBuffer: Buffer = Buffer.from("RIFF\0\0\0\0AVI LIST");
+    expect(isValidAudio(aviBuffer)).toBe(false);
+  });
+
+  it("should return false for a buffer with only the RIFF signature", () => {
+    expect(isValidAudio(Buffer.from("RIFF"))).toBe(false);
+  });
 });
-export default isValidAudio;

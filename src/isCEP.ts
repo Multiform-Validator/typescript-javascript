@@ -7,16 +7,10 @@ function isCEP(cep: string): boolean {
   if (typeof cep !== "string") {
     throw new TypeError("Input value must be a string.");
   }
-  if (cep.length < 8 || cep.length > 10) {
-    return false;
-  }
-  // Clean the CEP and keep only the numbers
-  const cepString: string = cep.replace(/\D/g, ""); // The \D pattern matches any non-digit character
-  // Check if the cleaned CEP contains only numbers
-  if (cepString.length !== 8) {
-    return false;
-  }
 
-  return true;
+  // Aceita 12345678, 12345-678 e 12.345-678
+  const cepRegex: RegExp = /^\d{2}\.?\d{3}-?\d{3}$/;
+
+  return cepRegex.test(cep.trim());
 }
 export default isCEP;

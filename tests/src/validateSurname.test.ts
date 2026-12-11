@@ -151,4 +151,38 @@ describe("validateSurname", () => {
       "The input should be a string.",
     );
   });
+
+  it("should validate surnames with accents, hyphens, apostrophes and spaces", () => {
+    expect(validateSurname("Gonçalves").isValid).toBe(true);
+    expect(validateSurname("Assunção").isValid).toBe(true);
+    expect(validateSurname("O'Brien").isValid).toBe(true);
+    expect(validateSurname("Santos-Silva").isValid).toBe(true);
+    expect(validateSurname("da Silva").isValid).toBe(true);
+    expect(validateSurname("D’Ávila").isValid).toBe(true);
+    expect(validateSurname("Ñúñez").isValid).toBe(true);
+  });
+
+  it("should invalidate a surname with underscore", () => {
+    const result: ValidateFunctions = validateSurname("Jo_ao");
+    expect(result.isValid).toBe(false);
+    expect(result.errorMsg).toBe("Surname cannot contain special characters");
+  });
+
+  it("should invalidate a surname with separators at the edges or repeated", () => {
+    expect(validateSurname("-Ana").errorMsg).toBe("This surname is not valid");
+    expect(validateSurname("Ana-").errorMsg).toBe("This surname is not valid");
+    expect(validateSurname("Ana--Maria").errorMsg).toBe(
+      "This surname is not valid",
+    );
+    expect(validateSurname("Ana  Maria").errorMsg).toBe(
+      "This surname is not valid",
+    );
+    expect(validateSurname("'").errorMsg).toBe("This surname is not valid");
+  });
+
+  it("should invalidate a surname with the same accented letter three times in a row", () => {
+    const result: ValidateFunctions = validateSurname("Joééé");
+    expect(result.isValid).toBe(false);
+    expect(result.errorMsg).toBe("This surname is not valid");
+  });
 });

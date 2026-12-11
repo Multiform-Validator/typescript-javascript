@@ -85,4 +85,22 @@ describe("cpfIsValid", () => {
     const result: ValidateFunctions = cpfIsValid("123.456.789-0");
     expect(result.isValid).toBe(false);
   });
+
+  it("should return isValid as true when CPF has surrounding whitespace", () => {
+    const result: ValidateFunctions = cpfIsValid(" 529.982.247-25 ");
+    expect(result.isValid).toBe(true);
+    expect(result.errorMsg).toBe(null);
+  });
+
+  it("should return isValid as false when a valid CPF has letters around it", () => {
+    const result: ValidateFunctions = cpfIsValid("abc529.982.247-25xyz");
+    expect(result.isValid).toBe(false);
+    expect(result.errorMsg).toBe("CPF is not valid");
+  });
+
+  it("should return isValid as false when a valid CPF has unsupported characters", () => {
+    const result: ValidateFunctions = cpfIsValid("529/982/247-25");
+    expect(result.isValid).toBe(false);
+    expect(result.errorMsg).toBe("CPF is not valid");
+  });
 });

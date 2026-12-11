@@ -2,7 +2,11 @@
  * @example isDecimal('123.45'); // true
  * @example isDecimal('-123.45'); // true
  * @example isDecimal('0.123'); // true
- * @example isDecimal('1,234.56'); // true
+ * @example isDecimal('123,45'); // true
+ * @example isDecimal('.5'); // true
+ * @example isDecimal('-5'); // false (integer)
+ * @example isDecimal('5.'); // false (no digits after the separator)
+ * @example isDecimal('1,234.56'); // false (invalid format)
  * @example isDecimal('1.234,56'); // false (invalid format)
  * @example isDecimal('abc'); // false (not a valid number)
  * @example isDecimal('12a.34'); // false (not a valid number)
@@ -51,12 +55,13 @@ function validateInput(value: string | number): void {
 }
 
 function isInteger(value: string): boolean {
-  const integerRegex: RegExp = /^\d+$/;
+  const integerRegex: RegExp = /^[-+]?\d+$/;
   return integerRegex.test(value);
 }
 
 function isValidDecimal(value: string): boolean {
-  const decimalRegex: RegExp = /^[-+]?(?:\d+(?:[,.]\d*)?|\d*[,.]\d+)$/;
+  // Exige ao menos um digito depois do separador ('.' ou ',')
+  const decimalRegex: RegExp = /^[-+]?\d*[,.]\d+$/;
   return decimalRegex.test(value);
 }
 

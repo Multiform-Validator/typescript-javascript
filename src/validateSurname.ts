@@ -72,11 +72,17 @@ function validateSurname(
     return createErrorResponse(1, errorMsg);
   }
 
-  if (RegExp(/[^\w\s]/).exec(surname)) {
+  // Letras de qualquer idioma (inclusive acentuadas), espaco, hifen e apostrofo
+  if (/[^\p{L}\p{M}\s'’-]/u.test(surname)) {
     return createErrorResponse(2, errorMsg);
   }
 
-  if (/(\w)\1\1/.test(surname)) {
+  // Separadores (espaco, hifen, apostrofo) so podem aparecer entre letras
+  if (!/^[\p{L}\p{M}]+(?:[\s'’-][\p{L}\p{M}]+)*$/u.test(surname)) {
+    return createErrorResponse(3, errorMsg);
+  }
+
+  if (/(\p{L})\1\1/u.test(surname)) {
     return createErrorResponse(3, errorMsg);
   }
 

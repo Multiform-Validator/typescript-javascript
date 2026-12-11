@@ -96,4 +96,29 @@ describe("isCreditCardValid", () => {
     const result: boolean = isCreditCardValid("    abcd");
     expect(result).toBe(false);
   });
+
+  it("should return true when the input is a valid credit card number with hyphens", () => {
+    const result: boolean = isCreditCardValid("4111-1111-1111-1111");
+    expect(result).toBe(true);
+  });
+
+  it("should return false when the input is a single zero", () => {
+    expect(isCreditCardValid("0")).toBe(false);
+    expect(isCreditCardValid("00")).toBe(false);
+  });
+
+  it("should return false when all digits are the same", () => {
+    const result: boolean = isCreditCardValid("0000 0000 0000 0000");
+    expect(result).toBe(false);
+  });
+
+  it("should return false when a valid number has letters in the middle", () => {
+    const result: boolean = isCreditCardValid("4111abc1111 1111 1111");
+    expect(result).toBe(false);
+  });
+
+  it("should return false when the input has less than 12 digits even if it passes Luhn", () => {
+    const result: boolean = isCreditCardValid("4111 1111 112");
+    expect(result).toBe(false);
+  });
 });

@@ -107,7 +107,7 @@ describe("Testes para as funções de validação", () => {
   });
 
   test("isMD5 should validate MD5 hashes correctly", () => {
-    expect(isMD5("d41d8cd98f00b204e9800998ecf8427e")).toBe(false);
+    expect(isMD5("d41d8cd98f00b204e9800998ecf8427e")).toBe(true);
     expect(isMD5("invalid-md5")).toBe(false);
   });
 
