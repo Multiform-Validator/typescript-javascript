@@ -19,18 +19,19 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v3
         with:
           node-version: 20
-          cache: "yarn"
+          cache: "pnpm"
 
       - name: Install dependencies
-        run: yarn install
+        run: pnpm install --frozen-lockfile
       - name: Run Prettier
-        run: yarn format:check
+        run: pnpm format:check
       - name: Run lint
-        run: yarn lint
+        run: pnpm lint
       - name: Run test
-        run: yarn test:full
+        run: pnpm test:full
       - name: Run build
-        run: yarn build
+        run: pnpm build

@@ -19,19 +19,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v3
         with:
           node-version: 20
           registry-url: https://registry.npmjs.org/
-          cache: "yarn"
+          cache: "pnpm"
       - name: Install dependencies
-        run: yarn install
+        run: pnpm install --frozen-lockfile
       - name: Run tests
-        run: yarn test
+        run: pnpm test
       - name: Run prettier
-        run: yarn format
+        run: pnpm format
       - name: Build
-        run: yarn build
+        run: pnpm build
       - name: Publish to NPM
         run: npm publish
         env:

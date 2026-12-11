@@ -27,12 +27,12 @@
     "build:types": "tsc -p tsconfig.types.json",
     "build:dist": "tsc",
     "build:clean": "rm -rf dist && rm -rf types",
-    "build": "yarn build:clean && yarn build:types && yarn build:dist",
+    "build": "pnpm build:clean && pnpm build:types && pnpm build:dist",
     "lint": "eslint src/**/*.ts tests/**/*.ts",
-    "lint:fix": "yarn lint --fix",
+    "lint:fix": "pnpm lint --fix",
     "format": "prettier --write **/*.{ts,js,json,md,yml}",
-    "format:check": "yarn format --check",
-    "pr-check": "yarn format && yarn lint && yarn build && yarn test"
+    "format:check": "pnpm format --check",
+    "pr-check": "pnpm format && pnpm lint && pnpm build && pnpm test"
   },
   "repository": {
     "type": "git",
